@@ -481,7 +481,8 @@ public class Helpers {
                     // some files. So we do it manually.
                     // Funny is that File.toURL() works fine!
                     String fileString = Helpers.createStringFromURLString(line);
-                    if (fileString.startsWith("file://")) fileString = fileString.substring(7);
+                    int protocollIndex = fileString.indexOf("://");
+                    if (protocollIndex > -1) fileString = fileString.substring(protocollIndex + 3);
 
                     File file = new File(fileString);
                     list.add(file);
