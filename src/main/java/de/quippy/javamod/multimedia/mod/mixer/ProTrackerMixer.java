@@ -643,8 +643,11 @@ public class ProTrackerMixer extends BasicModMixer {
 //                            aktMemo.currentFineTune = (effectOp << 4) - 128;
 //                            setNewPlayerTuningFor(aktMemo, getFineTunePeriod(aktMemo));
 //                        } else
-                        if (frequencyTableType == ModConstants.AMIGA_TABLE) {
-                            aktMemo.currentFineTune = (effectOp > 7) ? effectOp - 16 : effectOp;
+                        if (isMOD) {
+                            if (frequencyTableType == ModConstants.AMIGA_TABLE)
+                                aktMemo.currentFineTune = (effectOp > 7) ? effectOp - 16 : effectOp;
+                            else
+                                aktMemo.currentFineTune = (effectOp << 4) - 128;
                             if (aktMemo.hasNewNote()) setNewPlayerTuningFor(aktMemo, getFineTunePeriod(aktMemo));
                         }
                         break;
@@ -986,24 +989,30 @@ public class ProTrackerMixer extends BasicModMixer {
      */
     protected void preparePortaToNoteEffect(ChannelMemory aktMemo) {
         PatternElement element = aktMemo.currentElement;
-        if (frequencyTableType == ModConstants.AMIGA_TABLE) {
+        if (isMOD) {
             if (aktMemo.hasNewNote()) {
-                // The original coding in ProTracker
-                int lookUpFineTune = ((aktMemo.currentFineTune < 0) ? aktMemo.currentFineTune + 16 : aktMemo.currentFineTune) * 37;
-                int period = aktMemo.assignedNotePeriod;
-                int i = 0;
-                while (true) {
-                    if (period >= ModConstants.periodTable[lookUpFineTune + i])
-                        break;
-                    if (++i >= 37) {
-                        i = 35;
-                        break;
+                if (frequencyTableType == ModConstants.AMIGA_TABLE) {
+                    // The original coding in ProTracker
+                    int lookUpFineTune = ((aktMemo.currentFineTune < 0) ? aktMemo.currentFineTune + 16 : aktMemo.currentFineTune) * 37;
+                    int period = aktMemo.assignedNotePeriod;
+                    int i = 0;
+                    while (true) {
+                        if (period >= ModConstants.periodTable[lookUpFineTune + i])
+                            break;
+                        if (++i >= 37) {
+                            i = 35;
+                            break;
+                        }
                     }
+
+                    if (aktMemo.currentFineTune < 0 && i > 0) i--;
+
+                    aktMemo.portaTargetNotePeriod = ModConstants.periodTable[lookUpFineTune + i] << ModConstants.PERIOD_SHIFT;
+                } else { // XM_AMIGA_TABLE for multichannel mods - use FT2 period calculations
+                    int C4Period = (((aktMemo.assignedNoteIndex - 1) & 0xFF) << 4) + ((aktMemo.currentFineTune >> 3) + 16);
+                    aktMemo.portaTargetNotePeriod = note2Period[C4Period] << (ModConstants.PERIOD_SHIFT - 2);
                 }
 
-                if (aktMemo.currentFineTune < 0 && i > 0) i--;
-
-                aktMemo.portaTargetNotePeriod = ModConstants.periodTable[lookUpFineTune + i] << ModConstants.PERIOD_SHIFT;
                 aktMemo.portamentoDirection_PT_FT = 0;
 
                 if (aktMemo.currentNotePeriodSet == aktMemo.portaTargetNotePeriod) aktMemo.portaTargetNotePeriod = 0;
