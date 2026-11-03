@@ -314,7 +314,7 @@ public class JavaModAbout extends JDialog {
         if (textLine3 == null) {
             textLine3 = new javax.swing.JLabel();
             textLine3.setName("textLine3");
-            textLine3.setText("MP3 decoding with JLayer V1.0.1");
+            textLine3.setText("MP3 decoding with JLayer V1.0.6");
             textLine3.setFont(Helpers.getDialogFont());
         }
         return textLine3;
@@ -324,7 +324,7 @@ public class JavaModAbout extends JDialog {
         if (textLine4 == null) {
             textLine4 = new javax.swing.JLabel();
             textLine4.setName("textLine4");
-            textLine4.setText("SID decoding with the JSIDPlay Lib V2 1.4");
+            textLine4.setText("SID decoding with the JSIDPlay Lib V4.10.0v");
             textLine4.setFont(Helpers.getDialogFont());
         }
         return textLine4;
@@ -344,7 +344,7 @@ public class JavaModAbout extends JDialog {
         if (textLine6 == null) {
             textLine6 = new javax.swing.JLabel();
             textLine6.setName("textLine6");
-            textLine6.setText("APE decoding with the JMac Lib V1.74");
+            textLine6.setText("APE decoding with the JMac Lib V1.7.6v");
             textLine6.setFont(Helpers.getDialogFont());
         }
         return textLine6;
@@ -354,7 +354,7 @@ public class JavaModAbout extends JDialog {
         if (textLine7 == null) {
             textLine7 = new javax.swing.JLabel();
             textLine7.setName("textLine7");
-            textLine7.setText("FLAC decoding with the JFlac Lib V1.3");
+            textLine7.setText("FLAC decoding with the JFlac Lib V0.0.8");
             textLine7.setFont(Helpers.getDialogFont());
         }
         return textLine7;
