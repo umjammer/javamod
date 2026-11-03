@@ -1965,6 +1965,8 @@ public abstract class BasicModMixer {
             aktMemo.setUpRampDown(forceCurrentSample); // copy current to rampDownMemory
             calculateVolRampLen(aktMemo.rampDownMemory);
         }
+        // Whether or not there was anything to ramp down, from here on the sample of the row start is gone
+        aktMemo.rampDownPrepared = false;
     }
 
     /**
@@ -2305,7 +2307,10 @@ public abstract class BasicModMixer {
      */
     protected void mixChannelIntoBuffers(long[] leftBuffer, long[] rightBuffer, int startIndex, int endIndex, ChannelMemory aktMemo, boolean isRampDown) {
         Sample sample = aktMemo.currentSample;
-        if (sample == null || sample.sampleLength <= 0) return;
+        if (sample == null || sample.sampleLength <= 0) {
+            aktMemo.instrumentFinished = true;
+            return;
+        }
 
         // Set the start/end loop position to check against...
         int loopStart = 0;
