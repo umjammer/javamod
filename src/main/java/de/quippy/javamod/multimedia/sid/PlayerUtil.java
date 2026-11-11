@@ -47,7 +47,7 @@ final class PlayerUtil {
         try {
             Field playListField = Player.class.getDeclaredField("playList");
             playListField.setAccessible(true);
-            playListField.set(sidPlayer, new PlayList(sidConfig, sidTune, false));
+            playListField.set(sidPlayer, new PlayList(sidConfig.getSidplay2Section(), sidTune, false));
 
             Method open = Player.class.getDeclaredMethod("open");
             open.setAccessible(true);

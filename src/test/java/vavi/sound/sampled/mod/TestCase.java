@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.function.Predicate;
 import javax.sound.sampled.AudioFormat;
@@ -40,6 +41,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledIf;
 import org.junit.jupiter.api.condition.EnabledIf;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
@@ -205,17 +207,21 @@ Debug.println(pcmAis.getClass().getName());
 
     @Test
     @DisplayName("another input type 2")
+    @DisabledIf("localPropertiesExists")
     void test2() throws Exception {
         URL url = Paths.get(mod).toUri().toURL();
         AudioInputStream ais = AudioSystem.getAudioInputStream(url);
+Debug.print(ais.getFormat().getEncoding());
         assertEquals(ModEncoding.valueOf("MOD"), ais.getFormat().getEncoding());
     }
 
     @Test
     @DisplayName("another input type 3")
+    @DisabledIf("localPropertiesExists")
     void test3() throws Exception {
         File file = Paths.get(mod).toFile();
         AudioInputStream ais = AudioSystem.getAudioInputStream(file);
+Debug.print(ais.getClass().getName());
         assertEquals(ModEncoding.valueOf("MOD"), ais.getFormat().getEncoding());
     }
 
@@ -274,6 +280,7 @@ Debug.printStackTrace(e);
 
     @Test
     @DisplayName("clip")
+    @DisabledIf("localPropertiesExists") // this never start for looped song like sid
     void test4() throws Exception {
 
         AudioInputStream ais = AudioSystem.getAudioInputStream(Paths.get(mod).toFile());

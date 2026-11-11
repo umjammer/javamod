@@ -26,6 +26,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
+import java.util.Arrays;
 import java.util.NoSuchElementException;
 import javax.sound.sampled.AudioFormat;
 
@@ -36,7 +37,6 @@ import libsidplay.common.SamplingRate;
 import libsidplay.config.IConfig;
 import libsidplay.sidtune.SidTune;
 import sidplay.Player;
-import sidplay.audio.Audio;
 import sidplay.audio.AudioConfig;
 import sidplay.audio.AudioDriver;
 import sidplay.audio.exceptions.SongEndException;
@@ -105,7 +105,7 @@ logger.log(Level.DEBUG, "player sampleRate: " + sampleRate);
     private void initialize() {
         try {
             sidConfig = new IniConfig();
-            sidConfig.getAudioSection().setAudio(Audio.STREAM);
+//            sidConfig.getAudioSection().setAudio(Audio.STREAM);
             setSamplingRateToSidPlayer();
             // TODO song length
 //            sidTune.selectSong(songNumber);
@@ -121,14 +121,13 @@ logger.log(Level.DEBUG, "player sampleRate: " + sampleRate);
     }
 
     private void setSamplingRateToSidPlayer() {
-        SamplingRate samplingRate;
-        try {
-            samplingRate = SamplingRate.getByFrequency(this.sampleRate);
-        } catch (NoSuchElementException e) {
-            samplingRate = SamplingRate.LOW;
-        }
+        SamplingRate samplingRate = getByFrequency(this.sampleRate);
 logger.log(Level.DEBUG, "sid sampleRate: " + sampleRate);
         sidConfig.getAudioSection().setSamplingRate(samplingRate);
+    }
+
+    private static SamplingRate getByFrequency(int frequency) {
+        return Arrays.stream(SamplingRate.values()).filter(e -> e.getFrequency() == frequency).findFirst().orElse(SamplingRate.LOW);
     }
 
     public void setSampleRate(int newSampleRate) {
