@@ -25,6 +25,7 @@
 | IMF  |   ✅️   | IMF             | imago       | Imago Orpheus, converted to IT                                                      |
 | MDL  |   ✅️   | MDL             | digitrakker | DigiTrakker (v0/v1, incl. Huffman samples), converted to IT                         |
 | OKT  |   ✅️   | OKT             | oktalyzer   | Oktalyzer (Amiga 4-8 channels), converted to IT                                     |
+| UMX  |   ✅️   | UMX             | unreal      | Unreal Music Package container (extracts embedded IT/S3M/XM/MOD/etc.)               |
 
  - PowerPacker ... compression
 
