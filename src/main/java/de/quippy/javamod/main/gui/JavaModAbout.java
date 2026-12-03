@@ -53,6 +53,7 @@ public class JavaModAbout extends JDialog {
     private javax.swing.JLabel textLine7 = null;
     private javax.swing.JLabel textLine8 = null;
     private javax.swing.JLabel textLine9 = null;
+    private javax.swing.JLabel helpers = null;
     private javax.swing.JLabel nameRunTime = null;
     private javax.swing.JLabel versionRunTime = null;
     private javax.swing.JLabel versionJDK = null;
@@ -102,7 +103,7 @@ public class JavaModAbout extends JDialog {
             java.awt.GridBagConstraints constraintsButton_GIF = new java.awt.GridBagConstraints();
             constraintsButton_GIF.gridx = 0;
             constraintsButton_GIF.gridy = 0;
-            constraintsButton_GIF.gridheight = 13;
+            constraintsButton_GIF.gridheight = 14;
             constraintsButton_GIF.fill = java.awt.GridBagConstraints.VERTICAL;
             constraintsButton_GIF.anchor = java.awt.GridBagConstraints.NORTHWEST;
             constraintsButton_GIF.weightx = 1.0;
@@ -128,13 +129,24 @@ public class JavaModAbout extends JDialog {
             constraintsl_TextLine2.anchor = java.awt.GridBagConstraints.NORTH;
             constraintsl_TextLine2.fill = java.awt.GridBagConstraints.NONE;
             constraintsl_TextLine2.weightx = 1.0;
-            constraintsl_TextLine2.weighty = 1.0;
+            constraintsl_TextLine2.weighty = 0.0;
             constraintsl_TextLine2.insets = new java.awt.Insets(4, 4, 4, 4);
             baseContentPane.add(getl_TextLine2(), constraintsl_TextLine2);
 
+            final java.awt.GridBagConstraints constraintsl_Helpers = new java.awt.GridBagConstraints();
+            constraintsl_Helpers.gridx = 1;
+            constraintsl_Helpers.gridy = 2;
+            constraintsl_Helpers.gridwidth = 0;
+            constraintsl_Helpers.anchor = java.awt.GridBagConstraints.NORTH;
+            constraintsl_Helpers.fill = java.awt.GridBagConstraints.NONE;
+            constraintsl_Helpers.weightx = 1.0;
+            constraintsl_Helpers.weighty = 1.0;
+            constraintsl_Helpers.insets = new java.awt.Insets(4, 4, 4, 4);
+            baseContentPane.add(getl_Helpers(), constraintsl_Helpers);
+
             java.awt.GridBagConstraints constraintsl_TextLine3 = new java.awt.GridBagConstraints();
             constraintsl_TextLine3.gridx = 1;
-            constraintsl_TextLine3.gridy = 2;
+            constraintsl_TextLine3.gridy = 3;
             constraintsl_TextLine3.gridwidth = 0;
             constraintsl_TextLine3.anchor = java.awt.GridBagConstraints.CENTER;
             constraintsl_TextLine3.fill = java.awt.GridBagConstraints.NONE;
@@ -145,7 +157,7 @@ public class JavaModAbout extends JDialog {
 
             java.awt.GridBagConstraints constraintsl_TextLine4 = new java.awt.GridBagConstraints();
             constraintsl_TextLine4.gridx = 1;
-            constraintsl_TextLine4.gridy = 3;
+            constraintsl_TextLine4.gridy = 4;
             constraintsl_TextLine4.gridwidth = 0;
             constraintsl_TextLine4.anchor = java.awt.GridBagConstraints.CENTER;
             constraintsl_TextLine4.fill = java.awt.GridBagConstraints.NONE;
@@ -156,7 +168,7 @@ public class JavaModAbout extends JDialog {
 
             java.awt.GridBagConstraints constraintsl_TextLine5 = new java.awt.GridBagConstraints();
             constraintsl_TextLine5.gridx = 1;
-            constraintsl_TextLine5.gridy = 4;
+            constraintsl_TextLine5.gridy = 5;
             constraintsl_TextLine5.gridwidth = 0;
             constraintsl_TextLine5.anchor = java.awt.GridBagConstraints.CENTER;
             constraintsl_TextLine5.fill = java.awt.GridBagConstraints.NONE;
@@ -167,7 +179,7 @@ public class JavaModAbout extends JDialog {
 
             java.awt.GridBagConstraints constraintsl_TextLine6 = new java.awt.GridBagConstraints();
             constraintsl_TextLine6.gridx = 1;
-            constraintsl_TextLine6.gridy = 5;
+            constraintsl_TextLine6.gridy = 6;
             constraintsl_TextLine6.gridwidth = 0;
             constraintsl_TextLine6.anchor = java.awt.GridBagConstraints.CENTER;
             constraintsl_TextLine6.fill = java.awt.GridBagConstraints.NONE;
@@ -178,7 +190,7 @@ public class JavaModAbout extends JDialog {
 
             java.awt.GridBagConstraints constraintsl_TextLine7 = new java.awt.GridBagConstraints();
             constraintsl_TextLine7.gridx = 1;
-            constraintsl_TextLine7.gridy = 6;
+            constraintsl_TextLine7.gridy = 7;
             constraintsl_TextLine7.gridwidth = 0;
             constraintsl_TextLine7.anchor = java.awt.GridBagConstraints.CENTER;
             constraintsl_TextLine7.fill = java.awt.GridBagConstraints.NONE;
@@ -189,7 +201,7 @@ public class JavaModAbout extends JDialog {
 
             java.awt.GridBagConstraints constraintsl_TextLine8 = new java.awt.GridBagConstraints();
             constraintsl_TextLine8.gridx = 1;
-            constraintsl_TextLine8.gridy = 7;
+            constraintsl_TextLine8.gridy = 8;
             constraintsl_TextLine8.gridwidth = 0;
             constraintsl_TextLine8.anchor = java.awt.GridBagConstraints.CENTER;
             constraintsl_TextLine8.fill = java.awt.GridBagConstraints.NONE;
@@ -200,7 +212,7 @@ public class JavaModAbout extends JDialog {
 
             java.awt.GridBagConstraints constraintsl_TextLine9 = new java.awt.GridBagConstraints();
             constraintsl_TextLine9.gridx = 1;
-            constraintsl_TextLine9.gridy = 8;
+            constraintsl_TextLine9.gridy = 9;
             constraintsl_TextLine9.gridwidth = 0;
             constraintsl_TextLine9.anchor = java.awt.GridBagConstraints.CENTER;
             constraintsl_TextLine9.fill = java.awt.GridBagConstraints.NONE;
@@ -211,7 +223,7 @@ public class JavaModAbout extends JDialog {
 
             java.awt.GridBagConstraints constraintsl_NameRunTime = new java.awt.GridBagConstraints();
             constraintsl_NameRunTime.gridx = 1;
-            constraintsl_NameRunTime.gridy = 9;
+            constraintsl_NameRunTime.gridy = 10;
             constraintsl_NameRunTime.gridwidth = 0;
             constraintsl_NameRunTime.anchor = java.awt.GridBagConstraints.SOUTH;
             constraintsl_NameRunTime.fill = java.awt.GridBagConstraints.NONE;
@@ -222,7 +234,7 @@ public class JavaModAbout extends JDialog {
 
             java.awt.GridBagConstraints constraintsl_VersionRunTime = new java.awt.GridBagConstraints();
             constraintsl_VersionRunTime.gridx = 1;
-            constraintsl_VersionRunTime.gridy = 10;
+            constraintsl_VersionRunTime.gridy = 11;
             constraintsl_VersionRunTime.gridwidth = 0;
             constraintsl_VersionRunTime.anchor = java.awt.GridBagConstraints.SOUTH;
             constraintsl_VersionRunTime.fill = java.awt.GridBagConstraints.NONE;
@@ -233,7 +245,7 @@ public class JavaModAbout extends JDialog {
 
             java.awt.GridBagConstraints constraintsl_VersionJDK = new java.awt.GridBagConstraints();
             constraintsl_VersionJDK.gridx = 1;
-            constraintsl_VersionJDK.gridy = 11;
+            constraintsl_VersionJDK.gridy = 12;
             constraintsl_VersionJDK.gridwidth = 0;
             constraintsl_VersionJDK.anchor = java.awt.GridBagConstraints.SOUTH;
             constraintsl_VersionJDK.fill = java.awt.GridBagConstraints.NONE;
@@ -244,12 +256,12 @@ public class JavaModAbout extends JDialog {
 
             java.awt.GridBagConstraints constraintsBtn_OK = new java.awt.GridBagConstraints();
             constraintsBtn_OK.gridx = 1;
-            constraintsBtn_OK.gridy = 12;
+            constraintsBtn_OK.gridy = 13;
             constraintsBtn_OK.gridwidth = 0;
             constraintsBtn_OK.anchor = java.awt.GridBagConstraints.SOUTH;
             constraintsBtn_OK.fill = java.awt.GridBagConstraints.NONE;
             constraintsBtn_OK.weightx = 1.0;
-            constraintsBtn_OK.weighty = 0.0;
+            constraintsBtn_OK.weighty = 1.0;
             constraintsBtn_OK.insets = new java.awt.Insets(4, 4, 4, 4);
             baseContentPane.add(getBtn_OK(), constraintsBtn_OK);
         }
@@ -288,11 +300,21 @@ public class JavaModAbout extends JDialog {
         return textLine2;
     }
 
+    private javax.swing.JLabel getl_Helpers() {
+        if (helpers == null) {
+            helpers = new javax.swing.JLabel();
+            helpers.setName("helpers");
+            helpers.setText("Supporters: Adam Waldenberg");
+            helpers.setFont(Helpers.getDialogFont());
+        }
+        return helpers;
+    }
+
     private javax.swing.JLabel getl_TextLine3() {
         if (textLine3 == null) {
             textLine3 = new javax.swing.JLabel();
             textLine3.setName("textLine3");
-            textLine3.setText("MP3 decoding with JLayer V1.0.1");
+            textLine3.setText("MP3 decoding with JLayer V1.0.6");
             textLine3.setFont(Helpers.getDialogFont());
         }
         return textLine3;
@@ -302,7 +324,7 @@ public class JavaModAbout extends JDialog {
         if (textLine4 == null) {
             textLine4 = new javax.swing.JLabel();
             textLine4.setName("textLine4");
-            textLine4.setText("SID decoding with the JSIDPlay Lib V2 1.4");
+            textLine4.setText("SID decoding with the JSIDPlay Lib V4.10.0v");
             textLine4.setFont(Helpers.getDialogFont());
         }
         return textLine4;
@@ -322,7 +344,7 @@ public class JavaModAbout extends JDialog {
         if (textLine6 == null) {
             textLine6 = new javax.swing.JLabel();
             textLine6.setName("textLine6");
-            textLine6.setText("APE decoding with the JMac Lib V1.74");
+            textLine6.setText("APE decoding with the JMac Lib V1.7.6v");
             textLine6.setFont(Helpers.getDialogFont());
         }
         return textLine6;
@@ -332,7 +354,7 @@ public class JavaModAbout extends JDialog {
         if (textLine7 == null) {
             textLine7 = new javax.swing.JLabel();
             textLine7.setName("textLine7");
-            textLine7.setText("FLAC decoding with the JFlac Lib V1.3");
+            textLine7.setText("FLAC decoding with the JFlac Lib V0.0.8");
             textLine7.setFont(Helpers.getDialogFont());
         }
         return textLine7;

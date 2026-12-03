@@ -93,8 +93,10 @@ public class ScreamTrackerMixer extends BasicModMixer {
 
     @Override
     protected void initializeMixer(int channel, ChannelMemory aktMemo) {
-        aktMemo.muteWasITforced = aktMemo.muted = ((mod.getPanningValue(channel) & ModConstants.CHANNEL_IS_MUTED) != 0);
-        aktMemo.doSurround = (mod.getPanningValue(channel) == ModConstants.CHANNEL_IS_SURROUND);
+        if (channel < mod.getNChannels()) { // only for non NNA channels
+            aktMemo.muteWasITforced = aktMemo.muted = ((mod.getPanningValue(channel) & ModConstants.CHANNEL_IS_MUTED) != 0);
+            aktMemo.doSurround = (mod.getPanningValue(channel) == ModConstants.CHANNEL_IS_SURROUND);
+        }
         setPeriodBorders(aktMemo);
     }
 
@@ -603,9 +605,6 @@ public class ScreamTrackerMixer extends BasicModMixer {
                         : null) // Instrument set without a note - so no mapping to sample possible!
                 : mod.getInstrumentContainer().getSample(aktMemo.currentAssignedInstrumentIndex - 1);
 
-        if (aktMemo.assignedEffect != 0x11)
-            aktMemo.retrigCount = -1; // Effect Retrigger Note: indicating, that a retrigger is not continuing
-
         boolean hasInstrument = element.getInstrument() > 0 && aktMemo.assignedSample != null;
         if (hasInstrument) { // At this point we reset volume and panning for IT, STM, S3M
             if (isPortaToNoteEffect) { // Sample/Instrument change at Porta2Note needs special handling
@@ -910,8 +909,7 @@ public class ScreamTrackerMixer extends BasicModMixer {
                     aktMemo.retrigMemo = aktMemo.assignedEffectParam & 0xF;
                     aktMemo.retrigVolSlide = aktMemo.assignedEffectParam >> 4;
                 }
-                doRetrigNote(aktMemo, aktMemo.retrigCount != -1); // with retrigCount we indicate a continues retrigger. If that is the case, retrigger also on Tick Zero. It is reset in setNewInstrumentAndPeriod
-                aktMemo.retrigCount = 0; // != -1
+                doRetrigNote(aktMemo); // with retrigCount we indicate a continues retrigger. If that is the case, retrigger also on Tick Zero. It is reset in setNewInstrumentAndPeriod
                 break;
             case 0x12:            // Tremolo
                 if ((aktMemo.assignedEffectParam >> 4) != 0) aktMemo.tremoloStep = aktMemo.assignedEffectParam >> 4;
@@ -1743,10 +1741,13 @@ public class ScreamTrackerMixer extends BasicModMixer {
      * @param aktMemo
      * @since 04.04.2020
      */
-    protected void doRetrigNote(ChannelMemory aktMemo, boolean inTick) {
+    protected void doRetrigNote(ChannelMemory aktMemo) {
         // Qx0 names no speed of its own and retriggers on every tick
-        int retrigSpeed = (aktMemo.retrigMemo == 0) ? 1 : aktMemo.retrigMemo;
-        if (((currentTempo - currentTick) % retrigSpeed) == 0 && inTick) {
+        if (currentTick == currentTempo && aktMemo.currentElement.getNoteIndex() != ModConstants.NO_NOTE) {
+            aktMemo.retrigCount = aktMemo.retrigMemo;
+            return;
+        }
+        if ((--aktMemo.retrigCount) <= 0) {
             aktMemo.retrigCount = aktMemo.retrigMemo;
 
 //            aktMemo.prepareRampDown(); // We might be still on our old sample before this row
@@ -1886,7 +1887,7 @@ public class ScreamTrackerMixer extends BasicModMixer {
                 }
                 break;
             case 0x11:            // Retrig Note
-                doRetrigNote(aktMemo, true);
+                doRetrigNote(aktMemo);
                 break;
             case 0x12:            // Tremolo
                 doTremoloEffect(aktMemo);

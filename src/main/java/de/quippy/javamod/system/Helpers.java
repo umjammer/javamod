@@ -50,6 +50,7 @@ import java.io.Reader;
 import java.io.UnsupportedEncodingException;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
+import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -57,6 +58,7 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -479,7 +481,8 @@ public class Helpers {
                     // some files. So we do it manually.
                     // Funny is that File.toURL() works fine!
                     String fileString = Helpers.createStringFromURLString(line);
-                    if (fileString.startsWith("file://")) fileString = fileString.substring(7);
+                    int protocollIndex = fileString.indexOf("://");
+                    if (protocollIndex > -1) fileString = fileString.substring(protocollIndex + 3);
 
                     File file = new File(fileString);
                     list.add(file);
@@ -753,6 +756,26 @@ public class Helpers {
      */
     public static boolean isFile(URL url) {
         return isFile(url.getProtocol());
+    }
+
+    /**
+     * @param url
+     * @return
+     * @since 24.09.2026
+     */
+    public static long getFileModification(URL url) {
+        try {
+            if (isFile(url)) {
+                Path path = Paths.get(url.toURI());
+                return Files.getLastModifiedTime(path).toInstant().getEpochSecond();
+            } else {
+                HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("HEAD");
+                return connection.getLastModified() / 1000L;
+            }
+        } catch (Exception _) {
+        }
+        return -1;
     }
 
     /**

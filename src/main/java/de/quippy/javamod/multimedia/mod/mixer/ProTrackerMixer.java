@@ -492,7 +492,7 @@ public class ProTrackerMixer extends BasicModMixer {
                     // I consider it a bug that with arpeggios the base note is not newly calculated with finetune
                     // but the notes 1 and 2 are. However, that is what PT2 did. I guess that was fixed.
                     // FT2 however does not change instruments when no note is set - so there we are fine.
-                    if (isMOD) {
+                    if (frequencyTableType == ModConstants.AMIGA_TABLE) {
                         aktMemo.arpeggioNote[0] = getFineTunePeriod(aktMemo);
                         aktMemo.arpeggioNote[1] = adjustPTPeriodFromNote(aktMemo, aktMemo.arpeggioNote[0], (aktMemo.arpeggioParam >> 4));
                         aktMemo.arpeggioNote[2] = adjustPTPeriodFromNote(aktMemo, aktMemo.arpeggioNote[0], (aktMemo.arpeggioParam & 0xF));
@@ -643,8 +643,11 @@ public class ProTrackerMixer extends BasicModMixer {
 //                            aktMemo.currentFineTune = (effectOp << 4) - 128;
 //                            setNewPlayerTuningFor(aktMemo, getFineTunePeriod(aktMemo));
 //                        } else
-                        if (frequencyTableType == ModConstants.AMIGA_TABLE) {
-                            aktMemo.currentFineTune = (effectOp > 7) ? effectOp - 16 : effectOp;
+                        if (isMOD) {
+                            if (frequencyTableType == ModConstants.AMIGA_TABLE)
+                                aktMemo.currentFineTune = (effectOp > 7) ? effectOp - 16 : effectOp;
+                            else
+                                aktMemo.currentFineTune = (effectOp << 4) - 128;
                             if (aktMemo.hasNewNote()) setNewPlayerTuningFor(aktMemo, getFineTunePeriod(aktMemo));
                         }
                         break;
@@ -726,7 +729,23 @@ public class ProTrackerMixer extends BasicModMixer {
                 }
                 break;
             case 0x0F:            // SET SPEED / BPM
-                if (aktMemo.assignedEffectParam >= 0x20 && !mod.getModSpeedIsTicks()) { // set BPM
+                if (aktMemo.assignedEffectParam == 0) { // special "OP is zero" treatment
+                    if (isMOD) { // also with multi channel mods - so no "isAmigaLike" check. Might be wrong!
+                        // With ProTracker we would need to stop the song, but even though ProTracker stops
+                        // playback, Paula is kept open - so at this time we need special treatment to
+                        // finish playback after all samples finished or reached their looping point
+                        modFinished_ProTrackerModF00 = true;
+                    } else {
+                        // FT2 decrements the tick count before checking for zero, so with a zero value
+                        // it effectively counts down 65536 ticks (song speed is a 16-bit variable in FT2)
+                        // However, as we do not want to wait hours, we stop the song - which might also be intended.
+                        currentTick = currentTempo = 0xFFFF;
+                        // To stop the mod, we do this via the looping fade out with a fade out time of zero
+                        // to not introduce a new variable here.
+                        doLoopingGlobalFadeout = true;
+                        loopingFadeOutValue = 0;
+                    }
+                } else if (aktMemo.assignedEffectParam >= 0x20 && !mod.getModSpeedIsTicks()) { // set BPM
                     if (isMOD && mod.isAmigaLike()) {
                         // We do it the next round in either doTickEffects or doRowEffects (with speed 1)
                         modSpeedSet = aktMemo.assignedEffectParam;
@@ -737,22 +756,7 @@ public class ProTrackerMixer extends BasicModMixer {
                         if (currentBPM > 1000) currentBPM = 1000;
                     }
                 } else {
-                    if (aktMemo.assignedEffectParam == 0) {
-                        // FT2 decrements the tick count before checking for zero, so with a zero value
-                        // it effectively counts down 65536 ticks (song speed is a 16-bit variable in FT2)
-                        // However,as we do not want to wait hours, we stop the song - which might also be intended.
-                        if (isXM)
-                            currentTick = currentTempo = 0xffff;
-//						else
-//						if (isMOD) // With ProTracker we need to stop the song
-                        {
-                            // we do this via the looping fade out with a fade out time of zero
-                            // to not introduce a new variable here.
-                            doLoopingGlobalFadeout = true;
-                            loopingFadeOutValue = 0;
-                        }
-                    } else
-                        currentTick = currentTempo = aktMemo.assignedEffectParam;
+                    currentTick = currentTempo = aktMemo.assignedEffectParam;
                 }
                 break;
             case 0x10:            // Set global volume
@@ -985,24 +989,30 @@ public class ProTrackerMixer extends BasicModMixer {
      */
     protected void preparePortaToNoteEffect(ChannelMemory aktMemo) {
         PatternElement element = aktMemo.currentElement;
-        if (frequencyTableType == ModConstants.AMIGA_TABLE) {
+        if (isMOD) {
             if (aktMemo.hasNewNote()) {
-                // The original coding in ProTracker
-                int lookUpFineTune = ((aktMemo.currentFineTune < 0) ? aktMemo.currentFineTune + 16 : aktMemo.currentFineTune) * 37;
-                int period = aktMemo.assignedNotePeriod;
-                int i = 0;
-                while (true) {
-                    if (period >= ModConstants.periodTable[lookUpFineTune + i])
-                        break;
-                    if (++i >= 37) {
-                        i = 35;
-                        break;
+                if (frequencyTableType == ModConstants.AMIGA_TABLE) {
+                    // The original coding in ProTracker
+                    int lookUpFineTune = ((aktMemo.currentFineTune < 0) ? aktMemo.currentFineTune + 16 : aktMemo.currentFineTune) * 37;
+                    int period = aktMemo.assignedNotePeriod;
+                    int i = 0;
+                    while (true) {
+                        if (period >= ModConstants.periodTable[lookUpFineTune + i])
+                            break;
+                        if (++i >= 37) {
+                            i = 35;
+                            break;
+                        }
                     }
+
+                    if (aktMemo.currentFineTune < 0 && i > 0) i--;
+
+                    aktMemo.portaTargetNotePeriod = ModConstants.periodTable[lookUpFineTune + i] << ModConstants.PERIOD_SHIFT;
+                } else { // XM_AMIGA_TABLE for multichannel mods - use FT2 period calculations
+                    int C4Period = (((aktMemo.assignedNoteIndex - 1) & 0xFF) << 4) + ((aktMemo.currentFineTune >> 3) + 16);
+                    aktMemo.portaTargetNotePeriod = note2Period[C4Period] << (ModConstants.PERIOD_SHIFT - 2);
                 }
 
-                if (aktMemo.currentFineTune < 0 && i > 0) i--;
-
-                aktMemo.portaTargetNotePeriod = ModConstants.periodTable[lookUpFineTune + i] << ModConstants.PERIOD_SHIFT;
                 aktMemo.portamentoDirection_PT_FT = 0;
 
                 if (aktMemo.currentNotePeriodSet == aktMemo.portaTargetNotePeriod) aktMemo.portaTargetNotePeriod = 0;
@@ -1062,7 +1072,7 @@ public class ProTrackerMixer extends BasicModMixer {
         }
 
         if (aktMemo.glissando) {
-            if (isMOD)
+            if (frequencyTableType == ModConstants.AMIGA_TABLE)
                 setNewPlayerTuningFor(aktMemo, adjustPTPeriodFromNote(aktMemo, aktMemo.currentNotePeriod, 0));
             else
                 setNewPlayerTuningFor(aktMemo, adjustFTPeriodFromNote(aktMemo, aktMemo.currentNotePeriod, 0));

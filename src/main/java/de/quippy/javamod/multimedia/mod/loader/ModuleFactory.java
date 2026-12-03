@@ -34,6 +34,7 @@ import java.util.ServiceLoader;
 import java.util.Set;
 
 import de.quippy.javamod.io.ModfileInputStream;
+import de.quippy.javamod.system.Helpers;
 
 import static java.lang.System.getLogger;
 
@@ -54,6 +55,7 @@ public class ModuleFactory {
     // A cache of the last loaded MOD for getInstance
     private static Module lastLoadedMod;
     private static URL lastLoadedModURL;
+    private static long lasLoadedModTimeStamp;
 
     static {
         for (Module mod : getModules()) {
@@ -191,7 +193,8 @@ logger.log(Level.TRACE, e);
      */
     public static Module getInstance(URL url) throws IOException {
         // return last loaded MOD, if same instance is requested again
-        if (lastLoadedMod != null && lastLoadedModURL != null && lastLoadedModURL.sameFile(url)) return lastLoadedMod;
+        if (lastLoadedMod != null && lastLoadedModURL != null && lastLoadedModURL.sameFile(url) && Helpers.getFileModification(url) == lasLoadedModTimeStamp)
+            return lastLoadedMod;
 
         ModfileInputStream inputStream = null;
         try {
@@ -208,6 +211,7 @@ logger.log(Level.TRACE, e);
             mod.loadModFile(inputStream); // TODO location
 
             lastLoadedModURL = url;
+            lasLoadedModTimeStamp = Helpers.getFileModification(url);
             return lastLoadedMod = mod;
         } catch (Throwable ex) {
             throw new IOException("[ModuleFactory] Failed with loading of " + url.toString(), ex);

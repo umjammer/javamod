@@ -111,6 +111,8 @@ public abstract class BasicModMixer {
     protected int doNoLoops;
 
     protected boolean modFinished;
+    /** If that is set, stop MOD if all channels are finished */
+    protected boolean modFinished_ProTrackerModF00;
 
     // FadeOut
     /** means we are in a loop condition and do a fade out now. 0: deactivated, 1: fade out, 2: just ignore loop */
@@ -242,7 +244,7 @@ public abstract class BasicModMixer {
      * Call this first!
      */
     public void initializeMixer(boolean rememberMuteStatus) {
-        modFinished = false;
+        modFinished = modFinished_ProTrackerModF00 = false;
 
         // to be a bit faster, we do some pre-calculations
         calculateGlobalTuning();
@@ -364,12 +366,12 @@ public abstract class BasicModMixer {
                 // initialize with global default panning and volume values (get overridden by effect or by instrument/sample settings)
                 aktMemo.currentInstrumentPanning = aktMemo.panning = mod.getPanningValue(c);
                 aktMemo.channelVolume = mod.getChannelVolume(c);
-                initializeMixer(c, aktMemo); // additional Mod specific initializations
             } else {
                 aktMemo.rampDownMemory.isNNA = aktMemo.isNNA = true;
                 aktMemo.channelNumber = -1;
 //                aktMemo.instrumentFinished = true;
             }
+            initializeMixer(c, aktMemo); // additional Mod specific initializations
         }
         // and reset the mute status again
         if (muteStatus != null) {
@@ -491,7 +493,7 @@ public abstract class BasicModMixer {
             while (fullLength < stopAt && currentMilliseconds < milliseconds && !finished) {
                 fullLength += samplesPerTick;
                 currentMilliseconds = fullLength * 1000L / (long) sampleRate;
-                finished = doRowAndTickEvents();
+                finished = (doRowAndTickEvents() || modFinished_ProTrackerModF00);
             }
             // Silence all and everything to avoid clicks and arbitrary sounds...
             for (int c = 0; c < maxChannels; c++) {
@@ -513,10 +515,10 @@ public abstract class BasicModMixer {
         // do we need to measure it or do we already have a length?
         if (mod.getLengthInMilliseconds() == -1) {
             boolean fireUpdateStatus = getFireUpdates();
+            int oldDoNoLoops = doNoLoops;
+            int oldSampleRate = sampleRate;
             try {
                 setFireUpdates(false);
-                int oldDoNoLoops = doNoLoops;
-                int oldSampleRate = sampleRate;
 
                 changeDoNoLoops(ModConstants.PLAYER_LOOP_FADEOUT);
                 sampleRate = 44100;
@@ -534,14 +536,36 @@ public abstract class BasicModMixer {
                     finished = doRowAndTickEvents();
                     if (currentArrangement != arrangementIndex && currentArrangement < msTimeIndex.length)
                         msTimeIndex[arrangementIndex = currentArrangement] = fullLength * 1000L / sampleRate;
+
+                    // ProTracker stops the song at F00 but leaves its voices running at the pitch and volume they have, each
+                    // until its sample ends or it is looping. So let's add that to the overall length.
+                    // Basic idea by adam-waldenberg
+                    if (modFinished_ProTrackerModF00) {
+                        long ringingFrames = 0;
+                        for (int c = 0; c < maxChannels; c++) {
+                            ChannelMemory aktMemo = channelMemory[c];
+                            if (!aktMemo.isChannelActive()) continue;
+
+                            Sample sample = aktMemo.currentSample;
+                            boolean looped = (sample.loopType & ModConstants.LOOP_ON) != 0;
+                            // This can only be an approximation, as aktMemo.currentSamplePos and aktMemo.currentTuningPos are not set.
+                            // We handle it like the samples were all started at F00 command - but that does not need to be the case.
+                            int samplesLeft = (looped) ? sample.loopStop : sample.sampleLength;
+                            long frames = ((long) samplesLeft << ModConstants.SHIFT) / aktMemo.currentTuning;
+
+                            if (frames > ringingFrames) ringingFrames = frames;
+                        }
+                        fullLength += ringingFrames;
+                        finished = true;
+                    }
                 }
                 mod.setLengthInMilliseconds(fullLength * 1000L / sampleRate);
 
+            } finally {
                 // revert changes
                 sampleRate = oldSampleRate;
                 changeDoNoLoops(oldDoNoLoops);
                 initializeMixer(false);
-            } finally {
                 setFireUpdates(fireUpdateStatus);
             }
         }
@@ -1941,6 +1965,8 @@ public abstract class BasicModMixer {
             aktMemo.setUpRampDown(forceCurrentSample); // copy current to rampDownMemory
             calculateVolRampLen(aktMemo.rampDownMemory);
         }
+        // Whether or not there was anything to ramp down, from here on the sample of the row start is gone
+        aktMemo.rampDownPrepared = false;
     }
 
     /**
@@ -2181,6 +2207,20 @@ public abstract class BasicModMixer {
             }
         }
 
+        // If this was set, we had an F00 event. To tick that out we will stop
+        // when the last sample is finished (or wants to loop)
+        // As we do not proceed with any row, we can return right away
+        // BTW: ProTracker stops instantly but keeps Paula open, so we also do
+        // not call "processEffectsInTick" here!
+        // As looping samples will stop, we alternatively could init a
+        // fade out according to the settings in the UI
+        if (modFinished_ProTrackerModF00) {
+            int channelsActive = 0;
+            for (int c = 0; c < maxChannels; c++)
+                if (channelMemory[c].isChannelActive()) channelsActive++;
+            return channelsActive == 0;
+        }
+
         // ProTracker 1/2 had BPM sets centrally as first command in the Tick based loop.
         // In contrast, all other do it as the last command after RowEffects or directly
         // on each occurrence.
@@ -2267,7 +2307,10 @@ public abstract class BasicModMixer {
      */
     protected void mixChannelIntoBuffers(long[] leftBuffer, long[] rightBuffer, int startIndex, int endIndex, ChannelMemory aktMemo, boolean isRampDown) {
         Sample sample = aktMemo.currentSample;
-        if (sample == null || sample.sampleLength <= 0) return;
+        if (sample == null || sample.sampleLength <= 0) {
+            aktMemo.instrumentFinished = true;
+            return;
+        }
 
         // Set the start/end loop position to check against...
         int loopStart = 0;
@@ -2395,12 +2438,14 @@ public abstract class BasicModMixer {
                         aktMemo.currentTuningPos = aktMemo.prevSampleOffset = 0;
                         // The interpolation magic still belongs to the sample just left; recompute it for the new one
                         aktMemo.interpolationMagic = (inLoop == ModConstants.LOOP_ON) ? sample.getLoopMagic(aktMemo.currentSamplePos) : 0;
+                        // A new ramp down from here on must fade out the new sample - so set it
+                        if (!isRampDown && aktMemo.rampDownMemory.instrumentFinished) aktMemo.rampDownMemory.currentSample = sample;
                         continue;
                     }
 
                     // We need to check against a loop set - maybe a sustain loop is finished
                     // but no normal loop is set:
-                    if (inLoop == 0) { // if no loop, loopEnd is sampleLength - we are finished.
+                    if (inLoop == 0 || modFinished_ProTrackerModF00) { // if no loop, loopEnd is sampleLength - we are finished.
                         aktMemo.instrumentFinished = true;
                         aktMemo.interpolationMagic = 0;
                         // if this is a NNA channel, free it
