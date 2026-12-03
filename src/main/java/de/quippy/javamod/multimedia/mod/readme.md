@@ -122,8 +122,6 @@ Compressed modules in ZIP / LHA / RAR / GZ archives, as well as various module-s
 
 #### real exts under sample mods dir
 
-- .med ... MED (https://github.com/neumatho/NostalgicPlayer)
-- .umx ... Module Converter (https://github.com/neumatho/NostalgicPlayer)
 - .rns ... Renoise <1.8 binary format ("RNS0xx" chunks), proprietary and undocumented - not supported (xrns2xmod cannot read it either)
 
 ## References
