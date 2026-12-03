@@ -19,6 +19,7 @@
 | AON  |   ✅️   | AON,AON8        | artofnoise  | Art Of Noise (Amiga 4/8 voices), converted to XM; synth wave tables approximated    |
 | DM2  |   ✅️   | DM2             | deltamusic2 | Delta Music Module                                                                  |
 | ULT  |   ✅️   | ULT             | ultra       | UltraTracker, converted to IT                                                       |
+| 669  |   ✅️   | 669             | composer669 | Composer 669 / UNIS 669, converted to S3M                                           |
 
  - PowerPacker ... compression
 
