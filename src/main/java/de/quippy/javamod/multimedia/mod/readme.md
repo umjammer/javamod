@@ -18,6 +18,7 @@
 | XRNS |   ✅️   | XRNS            | renoise     | Renoise song (zip: Song.xml + flac/ogg/wav samples), converted to XM à la xrns2xmod |
 | AON  |   ✅️   | AON,AON8        | artofnoise  | Art Of Noise (Amiga 4/8 voices), converted to XM; synth wave tables approximated    |
 | DM2  |   ✅️   | DM2             | deltamusic2 | Delta Music Module                                                                  |
+| ULT  |   ✅️   | ULT             | ultra       | UltraTracker, converted to IT                                                       |
 
  - PowerPacker ... compression
 
