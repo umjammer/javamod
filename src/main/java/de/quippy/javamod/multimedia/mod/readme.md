@@ -24,6 +24,7 @@
 | GDM  |   ✅️   | GDM             | gdm         | General Digital Music (BWSB 2GDM), converted to IT                                  |
 | IMF  |   ✅️   | IMF             | imago       | Imago Orpheus, converted to IT                                                      |
 | MDL  |   ✅️   | MDL             | digitrakker | DigiTrakker (v0/v1, incl. Huffman samples), converted to IT                         |
+| OKT  |   ✅️   | OKT             | oktalyzer   | Oktalyzer (Amiga 4-8 channels), converted to IT                                     |
 
  - PowerPacker ... compression
 
