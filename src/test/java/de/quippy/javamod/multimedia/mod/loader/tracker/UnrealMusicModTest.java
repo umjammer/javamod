@@ -1,5 +1,6 @@
 package de.quippy.javamod.multimedia.mod.loader.tracker;
 
+import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -191,6 +192,24 @@ class UnrealMusicModTest {
             long[] left = new long[512];
             long[] right = new long[512];
             assertTrue(mixer.mixIntoBuffer(left, right, 512) > 0);
+        }
+    }
+
+    @Test
+    void testLoadViaBufferedSpiStream(@TempDir Path tempDir) throws IOException {
+        byte[] innerMod = Files.readAllBytes(Path.of("src/test/resources/test.mod"));
+        Path file = tempDir.resolve("buffered.umx");
+        Files.write(file, wrapInUmx(innerMod, 68, "Jack"));
+
+        try (BufferedInputStream bis = new BufferedInputStream(Files.newInputStream(file), 1024 * 1024)) {
+            UnrealMusicMod mod = new UnrealMusicMod();
+            bis.mark(8192);
+            assertTrue(mod.checkLoadingPossible(bis));
+            bis.reset();
+            mod.loadModFile(new de.quippy.javamod.io.SpiModfileInputStream(bis));
+            assertEquals("UMX", mod.getModID());
+            assertEquals(4, mod.getNChannels());
+            assertTrue(mod.getSongLength() > 0);
         }
     }
 

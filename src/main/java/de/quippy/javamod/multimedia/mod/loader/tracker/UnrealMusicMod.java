@@ -162,6 +162,18 @@ public class UnrealMusicMod extends Module {
         }
     }
 
+    private static int readFully(RandomAccessInputStream in, byte[] buf, int off, int len) throws IOException {
+        int total = 0;
+        while (total < len) {
+            int r = in.read(buf, off + total, len - total);
+            if (r <= 0) {
+                break;
+            }
+            total += r;
+        }
+        return total;
+    }
+
     private static int readU16LE(byte[] buf, int off) {
         return (buf[off] & 0xFF) | ((buf[off + 1] & 0xFF) << 8);
     }
@@ -335,7 +347,7 @@ public class UnrealMusicMod extends Module {
                 return null;
             }
             byte[] data = new byte[size];
-            int read = in.read(data, 0, size);
+            int read = readFully(in, data, 0, size);
             if (read < size) {
                 return null;
             }
@@ -352,7 +364,7 @@ public class UnrealMusicMod extends Module {
             return false;
         }
         byte[] buf = new byte[UMX_HEADER_SIZE];
-        int read = inputStream.read(buf, 0, UMX_HEADER_SIZE);
+        int read = readFully(inputStream, buf, 0, UMX_HEADER_SIZE);
         UMXFileHeader header = (read >= UMX_HEADER_SIZE) ? UMXFileHeader.parse(buf) : null;
         boolean ok = header != null && header.isValid()
                 && inputStream.getLength() >= header.getMinimumFileSize()
@@ -395,7 +407,7 @@ public class UnrealMusicMod extends Module {
     @Override
     protected void loadModFileInternal(RandomAccessInputStream inputStream) throws IOException {
         byte[] buf = new byte[UMX_HEADER_SIZE];
-        if (inputStream.read(buf, 0, UMX_HEADER_SIZE) < UMX_HEADER_SIZE) {
+        if (readFully(inputStream, buf, 0, UMX_HEADER_SIZE) < UMX_HEADER_SIZE) {
             throw new IOException("Truncated UMX header");
         }
         UMXFileHeader header = UMXFileHeader.parse(buf);

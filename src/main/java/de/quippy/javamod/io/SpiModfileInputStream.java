@@ -101,12 +101,13 @@ public class SpiModfileInputStream implements RandomAccessInputStream {
     public void seek(long pos) throws IOException {
         stream.reset();
         stream.mark(MAX_BUFFER_SIZE);
-        int l = 0;
+        long l = 0;
         while (l < pos) {
-            long r = skip(pos);
-            l += (int) r;
+            long r = skip(pos - l);
+            if (r <= 0) break;
+            l += r;
         }
-        position = (int) pos;
+        position = (int) l;
     }
 
     @Override
