@@ -22,6 +22,7 @@
 | 669  |   ✅️   | 669             | composer669 | Composer 669 / UNIS 669, converted to S3M                                           |
 | MED  |   ✅️   | MED,MMD0-MMD3   | octamed     | OctaMED / MED Soundstudio (MMD0-MMD3), converted to XM                              |
 | GDM  |   ✅️   | GDM             | gdm         | General Digital Music (BWSB 2GDM), converted to IT                                  |
+| IMF  |   ✅️   | IMF             | imago       | Imago Orpheus, converted to IT                                                      |
 
  - PowerPacker ... compression
 
