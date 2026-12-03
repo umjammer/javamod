@@ -23,6 +23,7 @@
 | MED  |   ✅️   | MED,MMD0-MMD3   | octamed     | OctaMED / MED Soundstudio (MMD0-MMD3), converted to XM                              |
 | GDM  |   ✅️   | GDM             | gdm         | General Digital Music (BWSB 2GDM), converted to IT                                  |
 | IMF  |   ✅️   | IMF             | imago       | Imago Orpheus, converted to IT                                                      |
+| MDL  |   ✅️   | MDL             | digitrakker | DigiTrakker (v0/v1, incl. Huffman samples), converted to IT                         |
 
  - PowerPacker ... compression
 
