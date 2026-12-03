@@ -20,6 +20,7 @@
 | DM2  |   ✅️   | DM2             | deltamusic2 | Delta Music Module                                                                  |
 | ULT  |   ✅️   | ULT             | ultra       | UltraTracker, converted to IT                                                       |
 | 669  |   ✅️   | 669             | composer669 | Composer 669 / UNIS 669, converted to S3M                                           |
+| MED  |   ✅️   | MED,MMD0-MMD3   | octamed     | OctaMED / MED Soundstudio (MMD0-MMD3), converted to XM                              |
 
  - PowerPacker ... compression
 
