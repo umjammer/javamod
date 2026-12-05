@@ -18,6 +18,14 @@
 | XRNS |   ✅️   | XRNS            | renoise     | Renoise song (zip: Song.xml + flac/ogg/wav samples), converted to XM à la xrns2xmod |
 | AON  |   ✅️   | AON,AON8        | artofnoise  | Art Of Noise (Amiga 4/8 voices), converted to XM; synth wave tables approximated    |
 | DM2  |   ✅️   | DM2             | deltamusic2 | Delta Music Module                                                                  |
+| ULT  |   ✅️   | ULT             | ultra       | UltraTracker, converted to IT                                                       |
+| 669  |   ✅️   | 669             | composer669 | Composer 669 / UNIS 669, converted to S3M                                           |
+| MED  |   ✅️   | MED,MMD0-MMD3   | octamed     | OctaMED / MED Soundstudio (MMD0-MMD3), converted to XM                              |
+| GDM  |   ✅️   | GDM             | gdm         | General Digital Music (BWSB 2GDM), converted to IT                                  |
+| IMF  |   ✅️   | IMF             | imago       | Imago Orpheus, converted to IT                                                      |
+| MDL  |   ✅️   | MDL             | digitrakker | DigiTrakker (v0/v1, incl. Huffman samples), converted to IT                         |
+| OKT  |   ✅️   | OKT             | oktalyzer   | Oktalyzer (Amiga 4-8 channels), converted to IT                                     |
+| UMX  |   ✅️   | UMX             | unreal      | Unreal Music Package container (extracts embedded IT/S3M/XM/MOD/etc.)               |
 
  - PowerPacker ... compression
 
@@ -114,8 +122,6 @@ Compressed modules in ZIP / LHA / RAR / GZ archives, as well as various module-s
 
 #### real exts under sample mods dir
 
-- .med ... MED (https://github.com/neumatho/NostalgicPlayer)
-- .umx ... Module Converter (https://github.com/neumatho/NostalgicPlayer)
 - .rns ... Renoise <1.8 binary format ("RNS0xx" chunks), proprietary and undocumented - not supported (xrns2xmod cannot read it either)
 
 ## References
