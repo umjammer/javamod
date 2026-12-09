@@ -252,7 +252,7 @@ public class CueSheet {
         CueFile cueFile = null;
         CueTrack cueTrack = null;
         try {
-            br = new BufferedReader(new InputStreamReader(fromFile.openStream(), Helpers.CODING_M3U));
+            br = new BufferedReader(Helpers.openTextfileStream(fromFile));
             while ((line = br.readLine()) != null) {
                 if (line.isEmpty()) continue;
                 tok = new Scanner(line);
