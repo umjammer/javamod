@@ -25,6 +25,7 @@ package de.quippy.javamod.system;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Dimension;
 import java.awt.DisplayMode;
 import java.awt.Font;
 import java.awt.GraphicsConfiguration;
@@ -32,6 +33,8 @@ import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
 import java.awt.GridBagConstraints;
 import java.awt.Insets;
+import java.awt.Point;
+import java.awt.Toolkit;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
 import java.awt.dnd.DnDConstants;
@@ -46,6 +49,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.io.PushbackInputStream;
 import java.io.Reader;
 import java.io.UnsupportedEncodingException;
 import java.lang.System.Logger;
@@ -57,6 +61,9 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLDecoder;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CharsetDecoder;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -118,7 +125,7 @@ public class Helpers {
     /** Codepages used when reading playlist files */
     public static final String CODING_M3U = "cp1252"; // ISO-8859-15 is not the same as cp1252 - 0x80> is only defined in cp1252
     /** Codepage used when reading from the web */
-    public static final String CODING_UTF8 = "UTF-8";
+    public static final String CODING_UTF8 = StandardCharsets.UTF_8.name();
     /** Codepage used when reading from ICY Input-Streams */
     public static final String CODING_ICY = "ISO-8859-1";
 
@@ -400,8 +407,8 @@ public class Helpers {
      * @return
      * @since 22.06.2006
      */
-    public static java.awt.Point getFrameCenteredLocation(java.awt.Component centerThis, Component parent) {
-        java.awt.Dimension screenSize = (parent == null) ? java.awt.Toolkit.getDefaultToolkit().getScreenSize() : parent.getSize();
+    public static Point getFrameCenteredLocation(Component centerThis, Component parent) {
+        Dimension screenSize = (parent == null) ? Toolkit.getDefaultToolkit().getScreenSize() : parent.getSize();
 
         int x = (screenSize.width - centerThis.getWidth()) >> 1;
         int y = (screenSize.height - centerThis.getHeight()) >> 1;
@@ -413,7 +420,7 @@ public class Helpers {
         if (x < 0) x = 0;
         if (y < 0) y = 0;
 
-        return new java.awt.Point(x, y);
+        return new Point(x, y);
     }
 
     /**
@@ -542,6 +549,84 @@ public class Helpers {
             dtde.dropComplete(handled);
         }
         return files;
+    }
+
+    /**
+     * Will verify if a stream is UTF-8 or not. If is UTF-8 and contains BOM,
+     * skip that BOM.
+     * If a text file can be decoded with UTF-8, it can be a false positive with
+     * UTF-8 character encoding on purpose (two separate characters). Without
+     * BOM we cannot say!
+     *
+     * @param url
+     * @return the input stream to the resource
+     * @throws IOException
+     * @since 04.12.2026
+     */
+    public static InputStreamReader openTextfileStream(final URL url) throws IOException {
+        // Check for a BOM
+        PushbackInputStream in = null;
+        boolean hasBOM = false;
+        try {
+            in = new PushbackInputStream(url.openStream(), 3);
+            hasBOM = (in.read() & 0xFF) == 0xEF && (in.read() & 0xFF) == 0xBB && (in.read() & 0xFF) == 0xBF;
+            in.close();
+            in = null;
+        } catch (IOException | RuntimeException ex) {
+            hasBOM = false;
+        } finally {
+            if (in != null) try {
+                in.close();
+            } catch (IOException ignored) { /* NOOP */ }
+        }
+
+        // Now verify the whole file if readable with UTF-8
+        // which it is definitely if BOM is present
+        boolean isUTF8 = hasBOM;
+        if (!hasBOM) // without BOM, verify whole file
+        {
+            Reader reader = null;
+            try {
+                final CharsetDecoder decoder = StandardCharsets.UTF_8.newDecoder()
+                        .onMalformedInput(CodingErrorAction.REPORT)
+                        .onUnmappableCharacter(CodingErrorAction.REPORT);
+                reader = new BufferedReader(new InputStreamReader(url.openStream(), decoder));
+                while (reader.read() != -1) { /* Only validation, nothing is kept */ }
+                reader.close();
+                reader = null;
+
+                isUTF8 = true;
+            } catch (CharacterCodingException e) {
+                isUTF8 = false;
+            } finally {
+                if (reader != null) try {
+                    reader.close();
+                } catch (IOException ignored) { /* NOOP */ }
+            }
+        }
+
+        // Now open accordingly and skip BOM again
+        if (isUTF8) {
+            InputStream input = null;
+            try {
+                input = url.openStream();
+                if (hasBOM) {
+                    if ((input.read() & 0xFF) != 0xEF || (input.read() & 0xFF) != 0xBB || (input.read() & 0xFF) != 0xBF) {
+                        // Huh?! This should not happen. But do we want to throw an exception or just reopen it?
+                        //input.close(); input = url.openStream();
+                        throw new IOException("File changed - UTF-8 BOM is suddenly missing");
+                    }
+                }
+                final InputStreamReader result = new InputStreamReader(input, Helpers.CODING_UTF8);
+                input = null; // to delegate close action to caller and do not close in finally block, as we are fine!
+                return result;
+            } finally {
+                if (input != null) try {
+                    input.close();
+                } catch (IOException ignored) { /* NOOP */ }
+            }
+        }
+        return new InputStreamReader(url.openStream(), Helpers.CODING_M3U);
     }
 
     /**
@@ -959,7 +1044,7 @@ public class Helpers {
      * @since 01.07.2006
      * @since 23.03.2011
      */
-    public static FileChooserResult selectFileNameFor(java.awt.Component parent, String showDir, String action, FileFilter[] filter, boolean acceptAllFiles, int type, boolean multiFileSelection, boolean directoryOnly) {
+    public static FileChooserResult selectFileNameFor(Component parent, String showDir, String action, FileFilter[] filter, boolean acceptAllFiles, int type, boolean multiFileSelection, boolean directoryOnly) {
         String dir = (showDir == null) ? HOMEDIR : showDir;
         // Try to work with URL - map "dir" to a local File
         try {
@@ -1000,7 +1085,7 @@ public class Helpers {
      * @return a string representing the point class
      * @since 05.01.2008
      */
-    public static String getStringFromPoint(java.awt.Point location) {
+    public static String getStringFromPoint(Point location) {
         return String.valueOf((int) location.getX()) + 'x' + (int) location.getY();
     }
 
@@ -1009,11 +1094,11 @@ public class Helpers {
      * @return a Point class from the string
      * @since 05.01.2008
      */
-    public static java.awt.Point getPointFromString(String point) {
+    public static Point getPointFromString(String point) {
         int xIndex = point.indexOf('x');
         String x = point.substring(0, xIndex);
         String y = point.substring(xIndex + 1);
-        return new java.awt.Point(Integer.parseInt(x), Integer.parseInt(y));
+        return new Point(Integer.parseInt(x), Integer.parseInt(y));
     }
 
     /**
@@ -1021,7 +1106,7 @@ public class Helpers {
      * @return a string representing the point class
      * @since 05.01.2008
      */
-    public static String getStringFromDimension(java.awt.Dimension dimension) {
+    public static String getStringFromDimension(Dimension dimension) {
         return String.valueOf((int) dimension.getWidth()) + 'x' + (int) dimension.getHeight();
     }
 
@@ -1030,11 +1115,11 @@ public class Helpers {
      * @return a Point class from the string
      * @since 05.01.2008
      */
-    public static java.awt.Dimension getDimensionFromString(String dimension) {
+    public static Dimension getDimensionFromString(String dimension) {
         int xIndex = dimension.indexOf('x');
         String width = dimension.substring(0, xIndex);
         String height = dimension.substring(xIndex + 1);
-        return new java.awt.Dimension(Integer.parseInt(width), Integer.parseInt(height));
+        return new Dimension(Integer.parseInt(width), Integer.parseInt(height));
     }
 
     /**
@@ -1042,7 +1127,7 @@ public class Helpers {
      * @return
      * @since 12.07.2009
      */
-    public static java.awt.Insets getInsetsFromString(String insets) {
+    public static Insets getInsetsFromString(String insets) {
         StringTokenizer tok = new StringTokenizer(insets, ",");
         int left = Integer.parseInt(tok.nextToken().trim());
         int top = Integer.parseInt(tok.nextToken().trim());
@@ -1056,7 +1141,7 @@ public class Helpers {
      * @return
      * @since 12.07.2009
      */
-    public static java.awt.Color getColorFromString(String color) {
+    public static Color getColorFromString(String color) {
         StringTokenizer tok = new StringTokenizer(color, ",");
         int r = Integer.parseInt(tok.nextToken().trim());
         int g = Integer.parseInt(tok.nextToken().trim());

@@ -1,4 +1,4 @@
-# JavaMod V3.9.7
+# JavaMod V3.9.8
 
 ## New in Version 3.9.8
 Fixes suggested by Adam Waldenberg (many thanks)
@@ -37,6 +37,8 @@ Own Fixes:
 * FIX: With KDE, dropping a file from a ZIP resulted in the unknown protocol
        krarc:// and got everybody confused
 * FIX: Porta2Note with multichannel Mods was crappy and did not work anymore
+* NEW: Read playlists but try to identity the encoding for reading as UTF-8 if
+       necessary
 
 ## New in Version 3.9.7
 * FIX: Complete overhaul of volume ramping - got rid of the default
